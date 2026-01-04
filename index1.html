@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اليمن فوق الجميع | خارطة طريق ذكية</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #fdfbf7;
+            color: #2d241e;
+            overflow-x: hidden;
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            max-height: 350px;
+            margin: auto;
+        }
+
+        .solution-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .solution-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .nav-link {
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            right: 0;
+            background-color: #c0392b;
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border-left-color: #c0392b;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 640px) {
+            h1 { font-size: 2.25rem !important; }
+            .section-padding { padding-top: 3rem; padding-bottom: 3rem; }
+        }
+    </style>
+
+    <!-- 
+    Application Structure Plan:
+    - Navbar: Responsive with "اليمن فوق الجميع" branding.
+    - Hero: Mobile-first responsive header.
+    - AI Advisor Section: Interactive Gemini API integration for problem solving.
+    - Challenges: Visualized with responsive Chart.js.
+    - Solutions: Dynamic tab system.
+    - Youth AI Lab: Personalized task generation via Gemini.
+    -->
+    
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased selection:bg-[#c0392b] selection:text-white">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md shadow-sm">
+        <div class="container mx-auto px-4 md:px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-[#c0392b]">
+                اليمن السعيد <span class="text-sm font-normal text-stone-500">رؤية للمستقبل</span>
+            </div>
+            
+            <!-- Desktop Nav -->
+            <div class="hidden md:flex items-center space-x-reverse space-x-8 text-sm font-bold">
+                <a href="#ai-advisor" class="nav-link">مستشار الذكاء</a>
+                <a href="#challenges" class="nav-link">التحديات</a>
+                <a href="#solutions" class="nav-link">خارطة الحلول</a>
+                <a href="#youth" class="nav-link">دور الشباب</a>
+            </div>
+
+            <button id="mobile-menu-btn" class="md:hidden p-2 text-2xl focus:outline-none">
+                <span id="menu-icon">☰</span>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-stone-100 p-6 flex flex-col space-y-4 shadow-xl">
+            <a href="#ai-advisor" class="text-lg font-bold py-2 border-b border-stone-50">مستشار الذكاء الاصطناعي</a>
+            <a href="#challenges" class="text-lg font-bold py-2 border-b border-stone-50">تحديات الواقع</a>
+            <a href="#solutions" class="text-lg font-bold py-2 border-b border-stone-50">خارطة الحلول</a>
+            <a href="#youth" class="text-lg font-bold py-2">مختبر الشباب</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-12 md:pt-24 pb-12 px-4 text-center">
+        <div class="max-w-4xl mx-auto">
+            <div class="inline-flex items-center space-x-reverse space-x-2 bg-stone-100 px-4 py-1.5 rounded-full mb-6">
+                <span class="flex h-2 w-2 rounded-full bg-[#16a085] animate-pulse"></span>
+                <span class="text-xs md:text-sm font-bold text-stone-600">منصة ذكية لبناء المستقبل</span>
+            </div>
+            <h1 class="text-4xl md:text-7xl font-extrabold mb-6 leading-[1.1] text-[#2d241e]">
+                نبني اليمن <br class="hidden md:block"> <span class="text-[#c0392b]">بالعقل والابتكار</span>
+            </h1>
+            <p class="text-base md:text-xl text-stone-600 mb-10 max-w-2xl mx-auto leading-relaxed">
+                رؤية متكاملة تجمع بين التحليل التاريخي العميق، وأحدث تقنيات الذكاء الاصطناعي لتقديم حلول واقعية تليق بعظمة الإنسان اليمني.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#ai-advisor" class="bg-[#2d241e] text-white px-8 py-4 rounded-xl font-bold hover:bg-black transition shadow-lg text-center">ابدأ الاستشارة الذكية</a>
+                <a href="#solutions" class="bg-white border-2 border-stone-200 px-8 py-4 rounded-xl font-bold hover:bg-stone-50 transition text-center">تصفح الخطة الشاملة</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Advisor Section -->
+    <section id="ai-advisor" class="py-16 px-4 bg-gradient-to-b from-white to-[#fdfbf7]">
+        <div class="container mx-auto max-w-5xl">
+            <div class="bg-white rounded-3xl p-6 md:p-12 shadow-2xl border border-stone-100 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-[#c0392b] via-[#f1c40f] to-[#16a085]"></div>
+                
+                <div class="flex flex-col md:flex-row gap-8 items-start">
+                    <div class="w-full md:w-1/3">
+                        <div class="text-4xl mb-4">✨</div>
+                        <h2 class="text-2xl font-bold mb-4">مستشار الحلول الذكي</h2>
+                        <p class="text-stone-600 text-sm leading-relaxed mb-6">
+                            اكتب أي مشكلة تواجهها منطقتك أو اليمن بشكل عام، وسيقوم نظام Gemini بتحليلها واقتراح خطوات عملية مبنية على أسس علمية.
+                        </p>
+                        <div class="bg-stone-50 p-4 rounded-xl text-xs text-stone-500">
+                            مثال: "ضعف شبكة الكهرباء في عدن" أو "تدهور زراعة البن في ريمة"
+                        </div>
+                    </div>
+                    
+                    <div class="w-full md:w-2/3">
+                        <textarea id="ai-input" class="w-full h-32 p-4 rounded-2xl border-2 border-stone-100 focus:border-[#c0392b] focus:outline-none bg-stone-50 transition text-lg" placeholder="صف المشكلة هنا..."></textarea>
+                        <button id="ai-solve-btn" class="w-full mt-4 bg-[#c0392b] text-white py-4 rounded-2xl font-bold shadow-lg hover:shadow-xl transition-all flex justify-center items-center gap-2">
+                            <span>توليد الحلول المقترحة</span>
+                            <div id="loading-spinner" class="hidden"><div class="spinner border-white"></div></div>
+                        </button>
+                        
+                        <div id="ai-result" class="hidden mt-8 p-6 bg-[#fdfbf7] rounded-2xl border border-stone-100 text-stone-800 leading-relaxed whitespace-pre-wrap text-sm md:text-base">
+                            <!-- AI Result goes here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Challenges Section -->
+    <section id="challenges" class="py-20 px-4 container mx-auto">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-5xl font-bold mb-4">تحديات تعيق المسار</h2>
+            <div class="h-1.5 w-24 bg-[#c0392b] mx-auto rounded-full"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-100">
+                <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#c0392b]"></span> الاحتياج الإنساني
+                </h3>
+                <div class="chart-container">
+                    <canvas id="chartHumanitarian"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-100">
+                <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#f1c40f]"></span> الفجوة النقدية
+                </h3>
+                <div class="chart-container">
+                    <canvas id="chartCurrency"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-100">
+                <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#16a085]"></span> تضرر البنية التحتية
+                </h3>
+                <div class="chart-container">
+                    <canvas id="chartInfrastructure"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solutions Roadmap -->
+    <section id="solutions" class="py-20 bg-stone-50 px-4">
+        <div class="container mx-auto max-w-6xl">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+                <div class="max-w-xl">
+                    <h2 class="text-3xl md:text-4xl font-black mb-4">خارطة الحلول الاستراتيجية</h2>
+                    <p class="text-stone-600">خطة ثلاثية الأبعاد تم تصميمها للانتقال من الإغاثة الطارئة إلى السيادة الوطنية الكاملة.</p>
+                </div>
+                <div class="flex gap-2 bg-stone-200/50 p-1.5 rounded-xl">
+                    <button onclick="changeTab('short')" id="tab-short" class="px-6 py-2 rounded-lg font-bold transition-all bg-[#c0392b] text-white">المدى القريب</button>
+                    <button onclick="changeTab('med')" id="tab-med" class="px-6 py-2 rounded-lg font-bold transition-all text-stone-500 hover:text-stone-800">المتوسط</button>
+                    <button onclick="changeTab('long')" id="tab-long" class="px-6 py-2 rounded-lg font-bold transition-all text-stone-500 hover:text-stone-800">البعيد</button>
+                </div>
+            </div>
+
+            <div id="solutions-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Content generated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Youth Action Hub (Interactive) -->
+    <section id="youth" class="py-20 px-4">
+        <div class="container mx-auto max-w-5xl">
+            <div class="bg-[#2d241e] text-white rounded-[2rem] p-8 md:p-16 text-center relative overflow-hidden shadow-2xl">
+                <div class="relative z-10">
+                    <h2 class="text-3xl md:text-5xl font-black mb-8">مختبر تمكين الشباب</h2>
+                    <p class="text-stone-400 mb-12 text-lg max-w-2xl mx-auto">
+                        أدخل تخصصك أو اهتمامك الحالي، وسنولد لك خطة عمل يومية لتكون جزءاً من نهضة اليمن "فوق الجميع".
+                    </p>
+                    
+                    <div class="max-w-lg mx-auto flex flex-col sm:flex-row gap-3">
+                        <input id="youth-skill" type="text" class="flex-grow bg-white/10 border border-white/20 rounded-xl px-6 py-4 text-white focus:outline-none focus:border-[#c0392b]" placeholder="مثال: هندسة، برمجة، تمريض، زراعة...">
+                        <button id="youth-btn" class="bg-[#c0392b] hover:bg-[#a93226] text-white px-8 py-4 rounded-xl font-bold transition-all flex items-center justify-center gap-2">
+                            <span>صمم خطتي</span>
+                            <div id="youth-loading" class="hidden"><div class="spinner border-white"></div></div>
+                        </button>
+                    </div>
+
+                    <div id="youth-plan" class="hidden mt-12 text-right bg-white/5 p-8 rounded-2xl border border-white/10 backdrop-blur-sm max-w-3xl mx-auto">
+                        <!-- AI plan goes here -->
+                    </div>
+                </div>
+                
+                <!-- Background visual -->
+                <div class="absolute -bottom-20 -right-20 w-80 h-80 bg-[#c0392b]/20 rounded-full blur-[100px]"></div>
+                <div class="absolute -top-20 -left-20 w-80 h-80 bg-[#16a085]/10 rounded-full blur-[100px]"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white py-12 px-4 border-t border-stone-100">
+        <div class="container mx-auto text-center">
+            <div class="text-2xl font-black text-[#c0392b] mb-4">اليمن فوق الجميع</div>
+            <p class="text-stone-500 text-sm">منصة وطنية مستقلة تهدف لجمع العقول لبناء الوطن.</p>
+            <div class="flex justify-center gap-6 mt-8 text-stone-400 text-sm">
+                <span>© 2026 جميع الحقوق محفوظة</span>
+                <a href="#" class="hover:text-[#c0392b]">عن المشروع</a>
+                <a href="#" class="hover:text-[#c0392b]">تواصل معنا</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- Constants & Config ---
+        const apiKey = "";
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'yemen-above-all';
+
+        const solutions = {
+            short: [
+                { title: "تثبيت العملة", tag: "اقتصاد", desc: "دمج السياسات النقدية والرقابة الصارمة على محلات الصرافة.", icon: "💸" },
+                { title: "الطاقة البديلة", tag: "بنية تحتية", desc: "تسهيل استيراد منظومات الطاقة الشمسية للمنازل والمزارع.", icon: "☀️" },
+                { title: "الإغاثة الذكية", tag: "إنساني", desc: "استبدال السلال الغذائية ببطاقات نقدية رقمية لتحريك السوق.", icon: "🛒" }
+            ],
+            med: [
+                { title: "تصدير الغاز", tag: "اقتصاد", desc: "إعادة تشغيل منشأة بلحاف بطاقتها القصوى تحت سيادة وطنية.", icon: "⛽" },
+                { title: "توطين التكنولوجيا", tag: "تعليم", desc: "إنشاء مراكز تدريب تقنية للشباب لتعلم العمل عن بعد (Freelance).", icon: "💻" },
+                { title: "ترميم الموانئ", tag: "لوجستيات", desc: "تحديث ميناء عدن والحديدة لاستقبال أكبر السفن التجارية.", icon: "⚓" }
+            ],
+            long: [
+                { title: "اليمن الرقمي", tag: "حوكمة", desc: "تحويل جميع المعاملات الحكومية إلى نظام إلكتروني شفاف.", icon: "📡" },
+                { title: "المدن الصناعية", tag: "تنمية", desc: "إنشاء مناطق اقتصادية حرة في تهامة وحضرموت لجذب الاستثمار.", icon: "🏭" },
+                { title: "مستقبل أخضر", tag: "بيئة", desc: "مشاريع تحلية مياه البحر بالطاقة المتجددة في المدن الساحلية.", icon: "🌊" }
+            ]
+        };
+
+        // --- Functions ---
+
+        async function callGemini(prompt, systemPrompt) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text;
+                } catch (e) {
+                    await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000));
+                }
+            }
+            return "عذراً، حدث خطأ في الاتصال. يرجى المحاولة لاحقاً.";
+        }
+
+        // --- UI Logic ---
+
+        function changeTab(phase) {
+            const tabs = ['short', 'med', 'long'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === phase) {
+                    btn.classList.add('bg-[#c0392b]', 'text-white');
+                    btn.classList.remove('text-stone-500');
+                } else {
+                    btn.classList.remove('bg-[#c0392b]', 'text-white');
+                    btn.classList.add('text-stone-500');
+                }
+            });
+
+            const grid = document.getElementById('solutions-grid');
+            grid.innerHTML = '';
+            solutions[phase].forEach(s => {
+                const div = document.createElement('div');
+                div.className = 'solution-card bg-white p-6 rounded-2xl border border-stone-100 flex flex-col';
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-6">
+                        <span class="text-4xl">${s.icon}</span>
+                        <span class="text-[10px] font-bold bg-stone-100 text-stone-500 px-2 py-1 rounded-md uppercase tracking-wider">${s.tag}</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">${s.title}</h3>
+                    <p class="text-stone-500 text-sm leading-relaxed">${s.desc}</p>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        // Mobile Menu
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('menu-icon');
+        menuBtn.addEventListener('click', () => {
+            const isHidden = mobileMenu.classList.toggle('hidden');
+            menuIcon.innerText = isHidden ? '☰' : '✕';
+        });
+
+        // --- AI Interactivity ---
+
+        const aiBtn = document.getElementById('ai-solve-btn');
+        const aiInput = document.getElementById('ai-input');
+        const aiResult = document.getElementById('ai-result');
+        const spinner = document.getElementById('loading-spinner');
+
+        aiBtn.addEventListener('click', async () => {
+            const problem = aiInput.value.trim();
+            if (!problem) return;
+
+            aiBtn.disabled = true;
+            spinner.classList.remove('hidden');
+            aiResult.classList.add('hidden');
+
+            const systemPrompt = "أنت خبير في الشأن اليمني، قدم حلولاً واقعية ومختصرة للمشكلة المقدمة في شكل نقاط: 1. التشخيص، 2. خطوات عملية فورية، 3. أثر الحل على المجتمع. لغتك مشجعة وعملية.";
+            const response = await callGemini(`المشكلة: ${problem}`, systemPrompt);
+
+            aiResult.innerText = response;
+            aiResult.classList.remove('hidden');
+            spinner.classList.add('hidden');
+            aiBtn.disabled = false;
+        });
+
+        const youthBtn = document.getElementById('youth-btn');
+        const youthInput = document.getElementById('youth-skill');
+        const youthPlan = document.getElementById('youth-plan');
+        const youthLoading = document.getElementById('youth-loading');
+
+        youthBtn.addEventListener('click', async () => {
+            const skill = youthInput.value.trim();
+            if (!skill) return;
+
+            youthBtn.disabled = true;
+            youthLoading.classList.remove('hidden');
+            youthPlan.classList.add('hidden');
+
+            const systemPrompt = "أنت موجه مهني للشباب اليمني. بناءً على مهارة المستخدم، اقترح 3 مهام يومية بسيطة يمكنه فعلها للمساهمة في مجتمعه وتطوير نفسه. اجعل الرد بلهجة يمنية خفيفة ومشجعة جداً.";
+            const response = await callGemini(`مهارتي هي: ${skill}`, systemPrompt);
+
+            youthPlan.innerText = response;
+            youthPlan.classList.remove('hidden');
+            youthLoading.classList.add('hidden');
+            youthBtn.disabled = false;
+        });
+
+        // --- Charts Initialization ---
+
+        function initCharts() {
+            Chart.defaults.font.family = "'Tajawal', sans-serif";
+            
+            new Chart(document.getElementById('chartHumanitarian'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['محتاجين', 'مستقرين'],
+                    datasets: [{
+                        data: [75, 25],
+                        backgroundColor: ['#c0392b', '#f5f5f5'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            new Chart(document.getElementById('chartCurrency'), {
+                type: 'line',
+                data: {
+                    labels: ['2015', '2018', '2021', '2024', '2026'],
+                    datasets: [{
+                        label: 'سعر الصرف التقديري',
+                        data: [215, 500, 1000, 1600, 1850],
+                        borderColor: '#f1c40f',
+                        tension: 0.4,
+                        fill: false
+                    }]
+                },
+                options: { maintainAspectRatio: false, scales: { y: { display: false } } }
+            });
+
+            new Chart(document.getElementById('chartInfrastructure'), {
+                type: 'bar',
+                data: {
+                    labels: ['صحة', 'تعليم', 'طرق', 'كهرباء'],
+                    datasets: [{
+                        label: '% التدمير/العجز',
+                        data: [45, 30, 60, 85],
+                        backgroundColor: '#16a085',
+                        borderRadius: 8
+                    }]
+                },
+                options: { maintainAspectRatio: false }
+            });
+        }
+
+        window.onload = () => {
+            initCharts();
+            changeTab('short');
+        };
+    </script>
+</body>
+</html>
